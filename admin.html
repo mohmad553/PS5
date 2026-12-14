@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>لوحة إدارة العرض</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:25px;background:linear-gradient(135deg,#087bd7,#073b9a 60%,#071d60);font-family:Arial;color:#fff}
+main{max-width:850px;margin:auto;background:#081735ed;border:1px solid #ffffff38;border-radius:20px;padding:25px}
+h1{margin-top:0}.muted{color:#c8daf4;font-size:13px;line-height:1.7}
+.stat{display:inline-block;background:#12366a;border-radius:12px;padding:15px 22px;margin:12px 0}
+table{width:100%;border-collapse:collapse;margin-top:18px}th,td{text-align:right;padding:13px;border-bottom:1px solid #ffffff25}th{color:#9edbff}
+button{border:0;border-radius:9px;padding:10px 14px;background:#168cf0;color:white;cursor:pointer;margin:4px}
+.del{background:#b52d45}.empty{padding:20px;text-align:center;color:#c8daf4}
+</style></head><body><main>
+<h1>لوحة إدارة العرض التجريبي</h1>
+<p class="muted">تعرض أسماء العرض التجريبية المسجلة في هذا المتصفح فقط. هذه ليست لوحة خادم ولا تعرض بيانات دخول.</p>
+<div class="stat">عدد التسجيلات: <strong id="count">0</strong></div>
+<div><button onclick="loadRows()">تحديث</button><button class="del" onclick="clearRows()">حذف كل السجلات التجريبية</button></div>
+<table><thead><tr><th>اسم العرض</th><th>وقت التسجيل</th><th>إجراء</th></tr></thead><tbody id="rows"></tbody></table>
+<div id="empty" class="empty">لا توجد تسجيلات تجريبية حتى الآن.</div>
+</main>
+<script>
+const KEY='ps_demo_members_v1';
+function read(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return []}}
+function loadRows(){
+ const data=read(),body=document.getElementById('rows');body.innerHTML='';
+ document.getElementById('count').textContent=data.length;
+ document.getElementById('empty').style.display=data.length?'none':'block';
+ data.forEach((x,i)=>{const tr=document.createElement('tr');
+ [x.name,x.created].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});
+ const td=document.createElement('td'),b=document.createElement('button');b.className='del';b.textContent='حذف';b.onclick=()=>removeRow(i);td.appendChild(b);tr.appendChild(td);body.appendChild(tr);
+ });
+}
+function removeRow(i){const d=read();d.splice(i,1);localStorage.setItem(KEY,JSON.stringify(d));loadRows()}
+function clearRows(){if(confirm('حذف جميع السجلات التجريبية؟')){localStorage.removeItem(KEY);loadRows()}}
+loadRows();
+</script></body></html>
